@@ -1,26 +1,28 @@
 #!/bin/bash
-echo "==============================================="
+
+#färger
+PINK=$'\e[38;5;212m'
+echo -e "${PINK}==============================================="
 echo "SYSTEMINFO - LINUX"
 echo "Datum och tid: $(date '+%Y-%m-%d %H:%M:%S')"
 echo "Inloggad användare: $(whoami)"
 echo "==============================================="
 echo ""
 echo "----------Användare med aktivt shell-----------"
-cat /etc/passwd | grep "sh$"
+grep "sh$" /etc/passwd | cut -d: -f1
 echo ""
 echo "_________Information om OS & Kernel------------"
 uname -a
-echo ""
-echo "--------------Aktiva processer-----------------"
-ps
 echo""
 echo "-------------------Uptime----------------------"
 uptime
 echo ""
 echo "----------Information om CPU & Minne-----------"
 lscpu | grep "Model name" | sed 's/Model name:\s*/CPU: /'
-echo "Minne: $(free -h)"
+echo "Minne: $(free -h | awk '/Mem:/ {print "RAM: "$3 " använt av totalt "$2}')"
 echo ""
 echo "--------------Nätverksinformation--------------"
-echo "ip-adress: $(ip a | grep "inet")"
-echo "mac-adress: $(ip a | grep "ether")"
+echo "Ip-adress: $(ip -4 -o addr show eth0 | awk '{print $4}' | cut -d/ -f1)"
+echo "Mac-adress: $(cat /sys/class/net/eth0/address)"
+echo "Standard gateway: $(ip route | grep default | awk '{print $3}')"
+
